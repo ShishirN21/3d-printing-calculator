@@ -1,0 +1,17 @@
+{
+  "files": {
+    "main.css": "/3d-printing-calculator/static/css/main.c2054a55.css",
+    "main.js": "/3d-printing-calculator/static/js/main.d7eaf9a4.js",
+    "static/js/977.bb5b9269.chunk.js": "/3d-printing-calculator/static/js/977.bb5b9269.chunk.js",
+    "static/js/455.5a91ede2.chunk.js": "/3d-printing-calculator/static/js/455.5a91ede2.chunk.js",
+    "index.html": "/3d-printing-calculator/index.html",
+    "main.c2054a55.css.map": "/3d-printing-calculator/static/css/main.c2054a55.css.map",
+    "main.d7eaf9a4.js.map": "/3d-printing-calculator/static/js/main.d7eaf9a4.js.map",
+    "977.bb5b9269.chunk.js.map": "/3d-printing-calculator/static/js/977.bb5b9269.chunk.js.map",
+    "455.5a91ede2.chunk.js.map": "/3d-printing-calculator/static/js/455.5a91ede2.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.c2054a55.css",
+    "static/js/main.d7eaf9a4.js"
+  ]
+}
