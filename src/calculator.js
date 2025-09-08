@@ -14,8 +14,9 @@ export function gramsToFeet(grams, diameterMm, density) {
   return length_cm / 30.48;
 }
 
-export function estimate(inputs) {
-  const rate = inputs.customerType === 'internal' ? 10 : 20;
+export function estimate(inputs, quantity = null) {
+  const rate = inputs.customerType === 'internal' ? 5 : 10;
+  const finalQuantity = quantity !== null ? Math.max(1, parseInt(quantity) || 1) : Math.max(1, parseInt(inputs.printQuantity) || 1);
   
   const pricePerFoot = inputs.pricePerFootOverride ?? 
     ((inputs.spoolPrice || 0) / Math.max(1, inputs.spoolLengthFt || 1));
@@ -33,23 +34,64 @@ export function estimate(inputs) {
   
   const hours = hhmmToHours(inputs.timeHHMM);
   
+  // Calculate per-unit costs
   const filamentBase = feetUsed * pricePerFoot;
   const filamentCharge = (filamentBase + 1.0) * 1.15; // +$1 then +15%
   const labor = rate * hours;
+  const perUnitTotal = filamentCharge + labor;
   
-  const total = filamentCharge + labor;
+  // Calculate total costs (multiplied by quantity)
+  const totalFeetUsed = feetUsed * finalQuantity;
+  const totalHours = hours * finalQuantity;
+  const totalFilamentBase = filamentBase * finalQuantity;
+  const totalFilamentCharge = filamentCharge * finalQuantity;
+  const totalLabor = labor * finalQuantity;
+  const total = perUnitTotal * finalQuantity;
+  
+  const hasResults = feetUsed > 0 && hours > 0;
   
   return {
-    units: { feetUsed, hours },
+    hasResults,
+    quantity: finalQuantity,
+    perUnit: {
+      units: { feetUsed, hours },
+      lineItems: {
+        pricePerFoot,
+        filamentBase,
+        plusOne: 1.0,
+        filamentAfterPlusOne: filamentBase + 1.0,
+        filamentMarkup15pct: (filamentBase + 1.0) * 0.15,
+        filamentCharge,
+        laborRate: rate,
+        labor
+      },
+      total: perUnitTotal
+    },
+    totals: {
+      units: { feetUsed: totalFeetUsed, hours: totalHours },
+      lineItems: {
+        pricePerFoot,
+        filamentBase: totalFilamentBase,
+        plusOne: finalQuantity * 1.0,
+        filamentAfterPlusOne: totalFilamentBase + (finalQuantity * 1.0),
+        filamentMarkup15pct: (totalFilamentBase + (finalQuantity * 1.0)) * 0.15,
+        filamentCharge: totalFilamentCharge,
+        laborRate: rate,
+        labor: totalLabor
+      },
+      total
+    },
+    // Legacy format for backward compatibility
+    units: { feetUsed: totalFeetUsed, hours: totalHours },
     lineItems: {
       pricePerFoot,
-      filamentBase,
-      plusOne: 1.0,
-      filamentAfterPlusOne: filamentBase + 1.0,
-      filamentMarkup15pct: (filamentBase + 1.0) * 0.15,
-      filamentCharge,
+      filamentBase: totalFilamentBase,
+      plusOne: finalQuantity * 1.0,
+      filamentAfterPlusOne: totalFilamentBase + (finalQuantity * 1.0),
+      filamentMarkup15pct: (totalFilamentBase + (finalQuantity * 1.0)) * 0.15,
+      filamentCharge: totalFilamentCharge,
       laborRate: rate,
-      labor
+      labor: totalLabor
     },
     total
   };
